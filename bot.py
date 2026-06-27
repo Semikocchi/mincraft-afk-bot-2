@@ -82,10 +82,8 @@ def start_bot():
         pass
 
 if __name__ == "__main__":
-    # Bot başlamadan önce sahte web sunucusunu arka planda ayağa kaldırıyoruz
-    threading.Thread(target=run_web_server, daemon=True).start()
+    # 1. Önce Minecraft botunu başlatıyoruz
+    threading.Thread(target=start_bot, daemon=True).start()
     
-    # Minecraft botunu başlat
-    start_bot()
-    while True:
-        time.sleep(1)
+    # 2. Sonra sahte web sunucusunu ana işlemde ayağa kaldırıyoruz
+    run_web_server()
