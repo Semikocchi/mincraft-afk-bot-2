@@ -1,6 +1,8 @@
 import time
 import sys
 from javascript import require, On
+from http.server import BaseHTTPRequestHandler, HTTPServer
+import threading
 
 # Minecraft kütüphanesini yükle
 mineflayer = require('mineflayer')
@@ -9,6 +11,21 @@ mineflayer = require('mineflayer')
 SERVER_IP = "Flyzonetr.aternos.me"
 SERVER_PORT = 45501
 BOT_NAME = "FlyzoneBOT"
+
+# --- RENDER İÇİN SAHTE WEB SERVER ---
+class SimpleHTTPRequestHandler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        self.send_response(200)
+        self.send_header('Content-type', 'text/plain')
+        self.end_headers()
+        self.wfile.write(b"Bot Aktif ve 7/24 Calisiyor!")
+
+def run_web_server():
+    # Render varsayılan olarak PORT çevre değişkenini arar veya 10000 portunu dinler
+    server = HTTPServer(('0.0.0.0', 10000), SimpleHTTPRequestHandler)
+    print("==> Sahte Web Sunucusu 10000 portunda baslatildi.")
+    server.serve_forever()
+# -------------------------------------
 
 def start_bot():
     print(f"==> {BOT_NAME} sunucuya bağlanmaya çalışıyor: {SERVER_IP}:{SERVER_PORT}")
@@ -35,15 +52,12 @@ def start_bot():
         def anti_kick():
             while True:
                 try:
-                    # 1. Önce Zıpla
                     bot.setControlState('jump', True)
                     time.sleep(0.2)
                     bot.setControlState('jump', False)
                     
-                    # Havada veya yere düştüğünde biraz bekle
                     time.sleep(0.5)
                     
-                    # 2. Sonra Eğil (Sneak)
                     bot.setControlState('sneak', True)
                     time.sleep(0.5)
                     bot.setControlState('sneak', False)
@@ -51,9 +65,8 @@ def start_bot():
                     print("[FlyzoneBOT] AFK kalmamak için zıpladı ve eğildi.")
                 except:
                     break
-                time.sleep(30) # 30 saniyede bir bu kombini tekrarla
+                time.sleep(30)
                 
-        # Arka planda döngüyü başlat
         import threading
         threading.Thread(target=anti_kick, daemon=True).start()
 
@@ -69,6 +82,10 @@ def start_bot():
         pass
 
 if __name__ == "__main__":
+    # Bot başlamadan önce sahte web sunucusunu arka planda ayağa kaldırıyoruz
+    threading.Thread(target=run_web_server, daemon=True).start()
+    
+    # Minecraft botunu başlat
     start_bot()
     while True:
         time.sleep(1)
